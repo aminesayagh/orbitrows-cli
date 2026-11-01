@@ -52,6 +52,8 @@ class Jev(Model):
 
 
 MODELS = {"jev": Jev}
+LOCAL = {"d3_mini": "orbitrows.services.model.local:D3Mini",   # local decision backends (local.py), by name
+         "gliner_decide": "orbitrows.services.model.local:GlinerDecide"}
 
 
 def call_id(state, questions) -> str:
@@ -107,8 +109,9 @@ def options(probs: dict, labels: dict | None = None) -> list[dict]:
 
 
 def connect(name=None) -> Model:
-    """The model named by `name`, else MODEL from the env, else Jev."""
+    """The model named by `name`, else MODEL from the env, else Jev: jev, d3_mini, gliner_decide, or module:Class."""
     name = name or (os.environ.get("MODEL") or "jev")
+    name = LOCAL.get(name, name)
     if ":" in name:
         module, cls = name.split(":")
         return getattr(importlib.import_module(module), cls)()

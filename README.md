@@ -89,6 +89,18 @@ Your changes run inside a **session**, a background process per store:
 - **Nothing is saved without you.** After 30 minutes without a request, the session ends **without saving**. A crash or a reboot does the same. Your unsaved changes and any question waiting for your answer are kept on disk, and the next command restores them: undo still works, and `exit` saves them.
 - `status` shows where things stand: the unsaved changes and the questions waiting. Run it first when you come back after a break.
 
+## Decision backends (experimental)
+
+Jev is the default. Two local backends answer the same questions, chosen with `MODEL` (no Jev key needed for them):
+
+| `MODEL` | What it runs | Setup |
+|---|---|---|
+| `jev` (default) | TypeSafe Jev, remote | `TYPESAFE_API_KEY` |
+| `d3_mini` | vLLM d3-mini on your own llama.cpp server | `llama serve -hf ggml-org/vllm-d3-mini-GGUF:Q4_K_M`; `D3_URL` if not `http://127.0.0.1:8080/v1/systemone` |
+| `gliner_decide` | GLiNER2.5-Decide, in process | downloaded on first use; `GLINER_DECIDE_MODEL` to pin another checkpoint |
+
+Their probabilities are their own and uncalibrated: the thresholds were tuned on Jev, so measure before relying on them (`.bench/decision_smoke.py`, then the benchmark). A backend that can't answer as asked, or an input too long for it, stops with an error: nothing is guessed, and nothing falls back to Jev.
+
 ## Use it from an AI agent
 
 OrbitRows is built to be driven by an agent such as Claude Code or Codex: results are JSON, exit codes say what happened (0 done, 1 refused, 3 waiting for answers), and questions come with ids and options. The skill in [`skills/orbitrows/SKILL.md`](skills/orbitrows/SKILL.md) (the open Agent Skills format) teaches the agent the rules: check `status` after a resume, pass your words as they are, relay every question to you, and save only when you say so.

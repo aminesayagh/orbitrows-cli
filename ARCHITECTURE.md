@@ -100,6 +100,7 @@ Questions pause a message. Once answered, it runs again from the start, replayin
 | What | Used for | Where |
 |---|---|---|
 | Jev (TypeSafe System One, paid) | every judgement call | `src/services/model/client.py` |
+| d3-mini / GLiNER2.5-Decide (local, experimental, `MODEL=d3_mini` / `gliner_decide`) | the same judgement calls, Jev's answer form | `src/services/model/local.py` |
 | GLiNER2 | spans: values, numbers, dates, header units | `src/services/extractor/client.py` |
 | spaCy `en_core_web_sm` | grammar: mentions, lemmas, coordination | `src/pipeline/expressions/words.py` |
 | paraphrase-multilingual-MiniLM | meaning: column names, values | `src/pipeline/prompt/values.py` |
